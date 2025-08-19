@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atendimentos - Sistema de Atendimento Social</title>
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Estilos para a funcionalidade de carregamento */
+        .loading {
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            color: #7f8c8d;
+        }
+
+        .loading i {
+            margin-right: 10px;
+        }
+
+        .error-message {
+            background: #ffebee;
+            color: #c62828;
+            padding: 10px 15px;
+            border-radius: 4px;
+            margin: 10px 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .error-message i {
+            margin-right: 10px;
+        }
+
+        /* Estilos para a tabela */
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-pendente {
+            background: #ffeaa7;
+            color: #d35400;
+        }
+
+        .status-andamento {
+            background: #81ecec;
+            color: #00b894;
+        }
+
+        .status-concluido {
+            background: #55efc4;
+            color: #00b894;
+        }
+
+        .btn-action {
+            padding: 5px 8px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 5px;
+            color: white;
+        }
+
+        .btn-editar {
+            background: #3498db;
+        }
+
+        .btn-visualizar {
+            background: #2ecc71;
+        }
+
+        .btn-excluir {
+            background: #e74c3c;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar__header">
+                <div class="sidebar__logo">AS</div>
+                <h1 class="sidebar__title">Atendimento Social</h1>
+            </div>
+
+            <nav class="sidebar__nav">
+                <ul>
+                    <li>
+                        <a href="../index.html">
+                            <i class="fas fa-home"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="atendimento.html" class="active">
+                            <i class="fas fa-users"></i>
+                            <span>Atendimentos</span>
+                            <span class="badge" id="badge-atendimentos">0</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="beneficios.html">
+                            <i class="fas fa-hand-holding-heart"></i>
+                            <span>Benefícios</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="agenda.html">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span>Agenda</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar__footer">
+                <div class="user-panel">
+                    <div class="user-avatar">AD</div>
+                    <div class="user-info">
+                        <span class="user-name">Admin</span>
+                        <span class="user-role">Coordenador</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Conteúdo Principal -->
+        <main class="main-content">
+            <header class="main-header">
+                <div class="header-title">
+                    <h2>Atendimentos</h2>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn--primary" id="btn-novo-atendimento">
+                        <i class="fas fa-plus"></i> Novo Atendimento
+                    </button>
+                </div>
+            </header>
+
+            <div class="content-wrapper">
+                <!-- Filtros de Pesquisa -->
+                <div class="card">
+                    <h3>Pesquisar Atendimentos</h3>
+                    <div class="filtros-container">
+                        <div class="form-group">
+                            <label class="form-label">Nome do Cidadão</label>
+                            <input type="text" class="form-input" id="filtro-nome" placeholder="Digite o nome">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">CPF</label>
+                            <input type="text" class="form-input" id="filtro-cpf" placeholder="000.000.000-00">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Período</label>
+                            <div class="date-range">
+                                <input type="date" class="form-input" id="filtro-data-inicio">
+                                <span>até</span>
+                                <input type="date" class="form-input" id="filtro-data-fim">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Status</label>
+                            <select class="form-input" id="filtro-status">
+                                <option value="">Todos</option>
+                                <option value="pendente">Pendente</option>
+                                <option value="andamento">Em Andamento</option>
+                                <option value="concluido">Concluído</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <button class="btn btn--primary" id="btn-pesquisar">
+                                <i class="fas fa-search"></i> Pesquisar
+                            </button>
+                            <button class="btn btn--outline" id="btn-limpar">
+                                <i class="fas fa-times"></i> Limpar
+                            </button>
+                            <button class="btn btn--secondary" id="btn-gerar-relatorio">
+                                <i class="fas fa-file-export"></i> Gerar Relatório
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lista de Atendimentos -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Atendimentos Cadastrados</h3>
+                        <div class="info-total">
+                            <span>Total: </span>
+                            <strong id="total-atendimentos">0</strong>
+                            <span> atendimentos</span>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table id="tabela-atendimentos">
+                            <thead>
+                                <tr>
+                                    <th>Registro</th>
+                                    <th>Data</th>
+                                    <th>Usuário</th>
+                                    <th>Nome do Cidadão</th>
+                                    <th>Responsável/Família</th>
+                                    <th>Pessoa</th>
+                                    <th>Situação</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="corpo-tabela-atendimentos">
+                                <tr>
+                                    <td colspan="8" class="loading">
+                                        <i class="fas fa-spinner fa-spin"></i> Carregando atendimentos...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Paginação -->
+                    <div class="paginacao">
+                        <button class="btn btn--outline" id="btn-anterior">
+                            <i class="fas fa-chevron-left"></i> Anterior
+                        </button>
+                        <span class="info-pagina">Página <span id="pagina-atual">1</span></span>
+                        <button class="btn btn--outline" id="btn-proximo">
+                            Próximo <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Novo Atendimento -->
+    <div id="modal-novo-atendimento" class="modal">
+        <div class="modal__content modal-grande">
+            <button class="modal__close" id="btn-fechar-modal">&times;</button>
+            <div class="modal__header">
+                <h2>Novo Atendimento - Formulário de Recepção</h2>
+            </div>
+
+            <form id="form-recepcao">
+                <!-- Conteúdo do formulário será carregado aqui -->
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Serviço de Atendimento (compatível com a estrutura existente)
+        const AtendimentoService = {
+            // Função que estava faltando no código original
+            listarRecentes: function() {
+                return new Promise((resolve) => {
+                    // Simula um delay de rede
+                    setTimeout(() => {
+                        resolve(this.obterDadosExemplo());
+                    }, 1000);
+                });
+            },
+
+            obterDadosExemplo: function() {
+                return [
+                    {
+                        id: 1,
+                        registro: "AT2023001",
+                        data: "15/08/2023",
+                        usuario: "Maria Silva",
+                        cidadao: "João da Silva",
+                        responsavel: "Maria da Silva",
+                        tipoPessoa: "Idoso",
+                        situacao: "concluido"
+                    },
+                    {
+                        id: 2,
+                        registro: "AT2023002",
+                        data: "16/08/2023",
+                        usuario: "Carlos Souza",
+                        cidadao: "Ana Oliveira",
+                        responsavel: "",
+                        tipoPessoa: "Adulto",
+                        situacao: "andamento"
+                    },
+                    {
+                        id: 3,
+                        registro: "AT2023003",
+                        data: "17/08/2023",
+                        usuario: "Paula Mendes",
+                        cidadao: "Pedro Costa",
+                        responsavel: "",
+                        tipoPessoa: "Criança",
+                        situacao: "pendente"
+                    },
+                    {
+                        id: 4,
+                        registro: "AT2023004",
+                        data: "18/08/2023",
+                        usuario: "Ricardo Alves",
+                        cidadao: "Mariana Santos",
+                        responsavel: "José Santos",
+                        tipoPessoa: "Adolescente",
+                        situacao: "concluido"
+                    },
+                    {
+                        id: 5,
+                        registro: "AT2023005",
+                        data: "19/08/2023",
+                        usuario: "Fernanda Lima",
+                        cidadao: "Antônio Rodrigues",
+                        responsavel: "",
+                        tipoPessoa: "Idoso",
+                        situacao: "andamento"
+                    }
+                ];
+            },
+
+            pesquisar: function(filtros) {
+                return new Promise((resolve) => {
+                    setTimeout(() => {
+                        let resultados = this.obterDadosExemplo();
+
+                        // Aplica filtros
+                        if (filtros.nome) {
+                            resultados = resultados.filter(a =>
+                                a.cidadao.toLowerCase().includes(filtros.nome.toLowerCase()));
+                        }
+
+                        if (filtros.status) {
+                            resultados = resultados.filter(a => a.situacao === filtros.status);
+                        }
+
+                        resolve(resultados);
+                    }, 800);
+                });
+            }
+        };
+
+        // Função para carregar atendimentos (compatível com a estrutura existente)
+        async function carregarAtendimentosRecentes() {
+            try {
+                const corpoTabela = document.getElementById('corpo-tabela-atendimentos');
+                corpoTabela.innerHTML = '<tr><td colspan="8" class="loading"><i class="fas fa-spinner fa-spin"></i> Carregando atendimentos...</td></tr>';
+
+                const dados = await AtendimentoService.listarRecentes();
+
+                // Atualiza totais
+                document.getElementById('total-atendimentos').textContent = dados.length;
+                document.getElementById('badge-atendimentos').textContent = dados.length;
+
+                // Renderiza tabela
+                renderizarTabela(dados);
+
+            } catch (erro) {
+                console.error('Erro ao carregar atendimentos:', erro);
+                const corpoTabela = document.getElementById('corpo-tabela-atendimentos');
+                corpoTabela.innerHTML = `<tr><td colspan="8" class="error-message"><i class="fas fa-exclamation-circle"></i> Erro ao carregar atendimentos: ${erro.message}</td></tr>`;
+            }
+        }
+
+        // Função para renderizar a tabela
+        function renderizarTabela(atendimentos) {
+            const corpoTabela = document.getElementById('corpo-tabela-atendimentos');
+
+            if (atendimentos.length === 0) {
+                corpoTabela.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 20px;">Nenhum atendimento encontrado.</td></tr>';
+                return;
+            }
+
+            let html = '';
+
+            atendimentos.forEach(atendimento => {
+                let classeStatus = '';
+                let textoStatus = '';
+
+                switch(atendimento.situacao) {
+                    case 'pendente':
+                        classeStatus = 'status-pendente';
+                        textoStatus = 'Pendente';
+                        break;
+                    case 'andamento':
+                        classeStatus = 'status-andamento';
+                        textoStatus = 'Em Andamento';
+                        break;
+                    case 'concluido':
+                        classeStatus = 'status-concluido';
+                        textoStatus = 'Concluído';
+                        break;
+                }
+
+                html += `
+                    <tr>
+                        <td>${atendimento.registro}</td>
+                        <td>${atendimento.data}</td>
+                        <td>${atendimento.usuario}</td>
+                        <td>${atendimento.cidadao}</td>
+                        <td>${atendimento.responsavel || '—'}</td>
+                        <td>${atendimento.tipoPessoa}</td>
+                        <td><span class="status ${classeStatus}">${textoStatus}</span></td>
+                        <td>
+                            <button class="btn-action btn-visualizar" data-id="${atendimento.id}">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn-action btn-editar" data-id="${atendimento.id}">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn-action btn-excluir" data-id="${atendimento.id}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            corpoTabela.innerHTML = html;
+
+            // Adiciona event listeners aos botões de ação
+            document.querySelectorAll('.btn-visualizar').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.getAttribute('data-id');
+                    visualizarAtendimento(id);
+                });
+            });
+
+            document.querySelectorAll('.btn-editar').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.getAttribute('data-id');
+                    editarAtendimento(id);
+                });
+            });
+
+            document.querySelectorAll('.btn-excluir').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.getAttribute('data-id');
+                    excluirAtendimento(id);
+                });
+            });
+        }
+
+        // Funções para ações (simuladas)
+        function visualizarAtendimento(id) {
+            alert(`Visualizando atendimento com ID: ${id}`);
+        }
+
+        function editarAtendimento(id) {
+            alert(`Editando atendimento com ID: ${id}`);
+        }
+
+        function excluirAtendimento(id) {
+            if (confirm('Tem certeza que deseja excluir este atendimento?')) {
+                alert(`Atendimento com ID: ${id} excluído com sucesso!`);
+            }
+        }
+
+        // Inicialização quando o documento estiver carregado
+        document.addEventListener('DOMContentLoaded', function() {
+            // Carrega os atendimentos
+            carregarAtendimentosRecentes();
+
+            // Configura o botão de pesquisa
+            document.getElementById('btn-pesquisar').addEventListener('click', function() {
+                const filtros = {
+                    nome: document.getElementById('filtro-nome').value,
+                    status: document.getElementById('filtro-status').value
+                };
+
+                pesquisarAtendimentos(filtros);
+            });
+
+            // Configura o botão de limpar
+            document.getElementById('btn-limpar').addEventListener('click', function() {
+                document.getElementById('filtro-nome').value = '';
+                document.getElementById('filtro-cpf').value = '';
+                document.getElementById('filtro-data-inicio').value = '';
+                document.getElementById('filtro-data-fim').value = '';
+                document.getElementById('filtro-status').value = '';
+
+                // Recarrega todos os atendimentos
+                carregarAtendimentosRecentes();
+            });
+        });
+
+        // Função para pesquisar atendimentos
+        async function pesquisarAtendimentos(filtros) {
+            try {
+                const corpoTabela = document.getElementById('corpo-tabela-atendimentos');
+                corpoTabela.innerHTML = '<tr><td colspan="8" class="loading"><i class="fas fa-spinner fa-spin"></i> Pesquisando atendimentos...</td></tr>';
+
+                const resultados = await AtendimentoService.pesquisar(filtros);
+
+                // Atualiza totais
+                document.getElementById('total-atendimentos').textContent = resultados.length;
+
+                // Renderiza tabela
+                renderizarTabela(resultados);
+
+            } catch (erro) {
+                console.error('Erro na pesquisa:', erro);
+                const corpoTabela = document.getElementById('corpo-tabela-atendimentos');
+                corpoTabela.innerHTML = `<tr><td colspan="8" class="error-message"><i class="fas fa-exclamation-circle"></i> Erro na pesquisa: ${erro.message}</td></tr>`;
+            }
+        }
+    </script>
+
+    <script src="../js/main.js" type="module"></script>
+    <script src="../js/modules/atendimento/FormAtendimento.js" type="module"></script>
+</body>
+</html>

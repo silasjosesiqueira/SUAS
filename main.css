@@ -1,0 +1,122 @@
+@import url('base/reset.css');
+@import url('base/variables.css');
+@import url('base/typography.css');
+@import url('layout/sidebar.css');
+@import url('layout/header.css');
+@import url('layout/grid.css');
+@import url('layout/responsive.css');
+@import url('components/buttons.css');
+@import url('components/cards.css');
+@import url('components/forms.css');
+@import url('components/modal.css');
+
+/* Estilos para a funcionalidade de carregamento */
+.loading {
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+    color: #7f8c8d;
+}
+
+.loading i {
+    margin-right: 10px;
+}
+
+.error-message {
+    background: #ffebee;
+    color: #c62828;
+    padding: 10px 15px;
+    border-radius: 4px;
+    margin: 10px 20px;
+    display: flex;
+    align-items: center;
+}
+
+.error-message i {
+    margin-right: 10px;
+}
+
+/* Estilos para a tabela */
+.status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.status-pendente {
+    background: #ffeaa7;
+    color: #d35400;
+}
+
+.status-andamento {
+    background: #81ecec;
+    color: #00b894;
+}
+
+.status-concluido {
+    background: #55efc4;
+    color: #00b894;
+}
+
+.btn-action {
+    padding: 5px 8px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-right: 5px;
+    color: white;
+}
+
+.btn-editar {
+    background: #3498db;
+}
+
+.btn-visualizar {
+    background: #2ecc71;
+}
+
+.btn-excluir {
+    background: #e74c3c;
+}
+
+/* Filtros */
+.filtros-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.date-range {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.date-range span {
+    color: #6c757d;
+}
+
+.info-total {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.4rem;
+}
+
+.paginacao {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e9ecef;
+}
+
+.info-pagina {
+    font-size: 1.4rem;
+    color: #6c757d;
+}

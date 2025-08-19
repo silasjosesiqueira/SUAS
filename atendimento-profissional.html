@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Atendimento Profissional</title>
+  <link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+  <header>
+    <h1>Atendimento - Profissional</h1>
+  </header>
+
+  <main>
+    <form id="formProfissional">
+
+      <!-- 🔹 Identificação -->
+      <fieldset>
+        <legend>Identificação</legend>
+        <label>Nome cidadão</label>
+        <input type="text" id="nomeCidadao" readonly>
+
+        <label>CPF</label>
+        <input type="text" id="cpfCidadao" readonly>
+
+        <label>Nome social</label>
+        <input type="text" id="nomeSocial">
+
+        <label>Estado civil</label>
+        <select id="estadoCivil">
+          <option value="">Selecione</option>
+          <option>Solteiro</option>
+          <option>Casado</option>
+          <option>Separado</option>
+          <option>Viúvo</option>
+        </select>
+
+        <label>Data de nascimento</label>
+        <input type="date" id="dataNascimento">
+
+        <label>Cor/Raça</label>
+        <select id="corRaca">
+          <option value="">Não declarado</option>
+          <option>Branca</option>
+          <option>Preta</option>
+          <option>Parda</option>
+          <option>Amarela</option>
+          <option>Indígena</option>
+        </select>
+
+        <label>Sexo</label>
+        <select id="sexo">
+          <option>Não informado</option>
+          <option>Masculino</option>
+          <option>Feminino</option>
+          <option>Intersexo</option>
+        </select>
+
+        <label>Identidade de gênero</label>
+        <select id="identidadeGenero">
+          <option>Não informado</option>
+          <option>Agênero</option>
+          <option>Bigênero</option>
+          <option>Masculino</option>
+          <option>Feminino</option>
+        </select>
+
+        <label>Orientação sexual</label>
+        <select id="orientacaoSexual">
+          <option>Não informado</option>
+          <option>Homossexual</option>
+          <option>Bissexual</option>
+          <option>Outros</option>
+        </select>
+      </fieldset>
+
+      <!-- 🔹 Saúde -->
+      <fieldset>
+        <legend>Saúde</legend>
+        <label>Observações</label>
+        <textarea id="saudeObs"></textarea>
+      </fieldset>
+
+      <!-- 🔹 Remuneração -->
+      <fieldset>
+        <legend>Remuneração</legend>
+        <label>Situação</label>
+        <select id="remuneracao">
+          <option>Mensal</option>
+          <option>Semanal</option>
+          <option>Desempregado</option>
+          <option>Benefício</option>
+        </select>
+
+        <label>Valor</label>
+        <input type="number" id="valorRemuneracao" step="0.01">
+      </fieldset>
+
+      <!-- 🔹 Composição Familiar -->
+      <fieldset>
+        <legend>Composição Familiar</legend>
+        <p>(Futuramente vamos criar listagem dinâmica aqui)</p>
+      </fieldset>
+
+      <!-- 🔹 Encaminhamentos -->
+      <fieldset>
+        <legend>Encaminhamentos</legend>
+        <textarea id="encaminhamentos"></textarea>
+      </fieldset>
+
+      <!-- 🔹 Botões -->
+      <div class="form-actions">
+        <button type="submit">Salvar</button>
+        <button type="button">Atualizar</button>
+        <button type="button">Suspender</button>
+        <button type="button">Excluir</button>
+      </div>
+    </form>
+  </main>
+
+  <script src="../js/modules/atendimento/AtendimentoService.js"></script>
+  <script src="../js/modules/atendimento/AtendimentoProfissional.js"></script>
+</body>
+</html>
